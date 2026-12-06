@@ -51,7 +51,7 @@ export function SignUpForm() {
         label="Password"
         type="password"
         autoComplete="new-password"
-        placeholder="At least 12 characters"
+        placeholder="At least 8 characters"
         error={form.formState.errors.password?.message}
         {...form.register("password")}
       />

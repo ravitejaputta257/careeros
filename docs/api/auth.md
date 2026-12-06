@@ -33,7 +33,7 @@ None. The request must originate from the configured application origin.
 |---|---|---|---|
 | `name` | string | Yes | 2–120 characters after trimming. |
 | `email` | string | Yes | Valid email, max 320 characters; normalized to lowercase. |
-| `password` | string | Yes | 12–128 characters. |
+| `password` | string | Yes | 8–128 characters. |
 | `image` | string or null | No | Profile image URL. |
 | `callbackURL` | string | No | Reserved for a future verification callback. |
 | `rememberMe` | boolean | No | `false` creates a session that is not remembered. Defaults to `true`. |
@@ -49,7 +49,7 @@ None. The request must originate from the configured application origin.
 | Status | Meaning |
 |---|---|
 | `200` | Account created; session created and cookie set because `autoSignIn` is enabled. |
-| `400` | Invalid email, invalid password, password outside 12–128 characters, auth disabled, or trusted-origin failure. |
+| `400` | Invalid email, invalid password, password outside 8–128 characters, auth disabled, or trusted-origin failure. |
 | `403` | Missing/invalid `Origin` or `Referer` header. |
 | `422` | Email already registered or user creation failed. |
 | `429` | Rate limit exceeded. |
