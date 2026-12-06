@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 20% 98%;
+    --foreground: 222 28% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 28% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 28% 12%;
+    --primary: 243 75% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 20% 95%;
+    --secondary-foreground: 222 28% 16%;
+    --muted: 220 20% 95%;
+    --muted-foreground: 220 10% 45%;
+    --accent: 243 70% 96%;
+    --accent-foreground: 243 75% 34%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 58% 32%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 92% 34%;
+    --warning-foreground: 0 0% 100%;
+    --warning-ink: 32 92% 28%;
+    --border: 220 18% 88%;
+    --input: 220 18% 84%;
+    --ring: 243 75% 56%;
+    --shadow: 220 40% 12%;
+    --radius: 0.65rem;
+  }
+
+  .dark {
+    --background: 222 26% 7%;
+    --foreground: 210 20% 94%;
+    --card: 222 22% 10%;
+    --card-foreground: 210 20% 94%;
+    --popover: 222 22% 10%;
+    --popover-foreground: 210 20% 94%;
+    --primary: 246 82% 71%;
+    --primary-foreground: 222 40% 8%;
+    --secondary: 222 18% 16%;
+    --secondary-foreground: 210 20% 94%;
+    --muted: 222 18% 16%;
+    --muted-foreground: 218 12% 66%;
+    --accent: 246 38% 20%;
+    --accent-foreground: 246 82% 84%;
+    --destructive: 0 72% 61%;
+    --destructive-foreground: 222 40% 8%;
+    --success: 152 52% 52%;
+    --success-foreground: 222 40% 8%;
+    --warning: 34 92% 58%;
+    --warning-foreground: 222 40% 8%;
+    --warning-ink: 34 92% 72%;
+    --border: 222 16% 22%;
+    --input: 222 16% 28%;
+    --ring: 246 82% 71%;
+    --shadow: 220 80% 2%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #resume-document,
+  #resume-document * {
+    visibility: visible !important;
+  }
+
+  #resume-document {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  #resume-document a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

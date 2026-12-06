@@ -1,0 +1,2939 @@
+// CareerOS PostgreSQL schema.
+// Raw SQL CHECK and partial-unique constraints that Prisma cannot express are in additional-constraints.sql.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PlatformRole {
+  USER
+  SUPPORT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum TenantType {
+  PERSONAL
+  COACH
+  INSTITUTION
+  ORGANIZATION
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+  COACH
+  VIEWER
+  BILLING
+  SUPPORT
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum ConsentPurpose {
+  AI_PROCESSING
+  EXTERNAL_CALENDAR
+  EMAIL_NOTIFICATIONS
+  DATA_SHARING
+  PRODUCT_ANALYTICS
+  MARKETING
+}
+
+enum ConsentStatus {
+  GRANTED
+  REVOKED
+  EXPIRED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  READ
+  EXPORT
+  LOGIN
+  LOGOUT
+  MFA_ENABLED
+  MFA_DISABLED
+  PERMISSION_CHANGE
+  BILLING_CHANGE
+  ADMIN_IMPERSONATION
+  DATA_DELETION
+}
+
+enum AdminActionType {
+  USER_SUSPEND
+  USER_RESTORE
+  USER_DELETE
+  RESET_MFA
+  VIEW_AUDIT
+  EXPORT_DATA
+  MANAGE_FEATURE_FLAG
+  RESOLVE_REPORT
+}
+
+enum SupportCaseStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+  CLOSED
+}
+
+enum FeatureFlagStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum FeatureFlagScope {
+  GLOBAL
+  PLAN
+  TENANT
+  USER
+  ENVIRONMENT
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+  SKIPPED
+}
+
+enum ProfilePrivacy {
+  PRIVATE
+  INTERNAL
+  SHAREABLE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  APPRENTICESHIP
+  FREELANCE
+}
+
+enum ApplicationStage {
+  SAVED
+  APPLIED
+  SCREENING
+  ASSESSMENT
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+  CLOSED
+}
+
+enum ApplicationSource {
+  JOB_BOARD
+  REFERRAL
+  COMPANY_SITE
+  RECRUITER
+  CAMPUS
+  LINKEDIN
+  COLD_EMAIL
+  OTHER
+}
+
+enum ApplicationOutcome {
+  NONE
+  OFFER
+  REJECTED
+  WITHDRAWN
+  NO_RESPONSE
+  ACCEPTED
+}
+
+enum ApplicationEventType {
+  CREATED
+  STAGE_CHANGED
+  NOTE_ADDED
+  CONTACT_ADDED
+  FOLLOW_UP_SCHEDULED
+  FOLLOW_UP_COMPLETED
+  ARTIFACT_ATTACHED
+  OUTCOME_RECORDED
+}
+
+enum ContactRole {
+  RECRUITER
+  HIRING_MANAGER
+  HR
+  EMPLOYEE
+  REFERRAL
+  OTHER
+}
+
+enum ApplicationArtifactType {
+  RESUME
+  COVER_LETTER
+  AI_ARTIFACT
+  FILE
+}
+
+enum ResumeVersionStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+  SUBMITTED
+}
+
+enum ResumeSectionType {
+  SUMMARY
+  EXPERIENCE
+  EDUCATION
+  PROJECTS
+  SKILLS
+  CERTIFICATIONS
+  AWARDS
+  PUBLICATIONS
+  LANGUAGES
+  LINKS
+  CUSTOM
+}
+
+enum ExportFormat {
+  PDF
+  DOCX
+  HTML
+  TXT
+}
+
+enum ExportStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum AIProviderStatus {
+  ACTIVE
+  INACTIVE
+  DEGRADED
+}
+
+enum PromptTemplateStatus {
+  DRAFT
+  ACTIVE
+  DEPRECATED
+  ARCHIVED
+}
+
+enum BackgroundJobType {
+  AI_ANALYSIS
+  AI_COVER_LETTER
+  AI_INTERVIEW_FEEDBACK
+  RESUME_EXPORT
+  DOCUMENT_IMPORT
+  NOTIFICATION_DELIVERY
+  ANALYTICS_REFRESH
+}
+
+enum BackgroundJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  RETRYING
+  DEAD_LETTER
+  CANCELED
+}
+
+enum AIJobType {
+  RESUME_ANALYSIS
+  COVER_LETTER_GENERATION
+  INTERVIEW_FEEDBACK
+  ROADMAP_SUGGESTION
+  SKILL_GAP_ANALYSIS
+  JOB_DESCRIPTION_SUMMARY
+}
+
+enum AIJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  RETRYING
+  CANCELED
+}
+
+enum AIArtifactType {
+  RESUME_ANALYSIS
+  COVER_LETTER_DRAFT
+  INTERVIEW_FEEDBACK
+  SKILL_GAP
+  ROADMAP_SUGGESTION
+  JOB_SUMMARY
+}
+
+enum AIArtifactStatus {
+  DRAFT
+  READY
+  NEEDS_REVIEW
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  FAILED
+}
+
+enum AIArtifactSourceType {
+  RESUME_VERSION
+  PROFILE_ITEM
+  APPLICATION
+  JOB_DESCRIPTION
+  INTERVIEW_ANSWER
+  ROADMAP_TASK
+  NOTE
+}
+
+enum AIFeedbackType {
+  ACCEPT
+  EDIT
+  REJECT
+  RATE
+  REPORT
+}
+
+enum UsageFeature {
+  AI_ANALYSIS
+  AI_COVER_LETTER
+  AI_INTERVIEW_FEEDBACK
+  RESUME_EXPORT
+  DOCUMENT_IMPORT
+  CALENDAR_SYNC
+}
+
+enum EvaluationStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+}
+
+enum CoverLetterStatus {
+  DRAFT
+  GENERATED
+  REVIEWED
+  FINAL
+  ARCHIVED
+}
+
+enum CoverLetterTone {
+  CONCISE
+  STANDARD
+  FORMAL
+  CONVERSATIONAL
+  ENTHUSIASTIC
+}
+
+enum InterviewDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum InterviewSessionMode {
+  TEXT
+  TIMED
+  MOCK
+}
+
+enum InterviewSessionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+}
+
+enum InterviewFeedbackSource {
+  SELF
+  AI
+  COACH
+  MANUAL
+}
+
+enum DsaPlatform {
+  LEETCODE
+  CODECHEF
+  GEEKSFORGEEKS
+  HACKERRANK
+  CODEFORCES
+  OTHER
+}
+
+enum DsaDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum DsaStatus {
+  NOT_STARTED
+  ATTEMPTED
+  SOLVED
+  REVISIT
+  MASTERED
+}
+
+enum DsaAttemptOutcome {
+  FAILED
+  PARTIAL
+  SOLVED
+  SKIPPED
+}
+
+enum RevisionTargetType {
+  DSA_PROBLEM
+  INTERVIEW_ANSWER
+  ROADMAP_TASK
+  NOTE
+}
+
+enum RevisionStatus {
+  SCHEDULED
+  DUE
+  COMPLETED
+  SKIPPED
+}
+
+enum RoadmapSource {
+  CURATED
+  USER_CUSTOM
+  AI_SUGGESTED
+  INSTITUTIONAL
+}
+
+enum UserRoadmapStatus {
+  NOT_STARTED
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum RoadmapTaskType {
+  LEARNING
+  PRACTICE
+  PROJECT
+  ASSESSMENT
+  MILESTONE
+}
+
+enum ResourceType {
+  ARTICLE
+  VIDEO
+  COURSE
+  DOCUMENTATION
+  BOOK
+  TOOL
+  REPOSITORY
+  OTHER
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  BLOCKED
+  COMPLETED
+  SKIPPED
+}
+
+enum NoteTargetType {
+  APPLICATION
+  RESUME_VERSION
+  AI_ARTIFACT
+  INTERVIEW_SESSION
+  DSA_PROBLEM
+  ROADMAP_TASK
+  CALENDAR_EVENT
+}
+
+enum CalendarEventSource {
+  MANUAL
+  APPLICATION
+  FOLLOW_UP
+  INTERVIEW
+  ROADMAP
+  DSA_REVISION
+  EXTERNAL_SYNC
+}
+
+enum CalendarEventStatus {
+  CONFIRMED
+  TENTATIVE
+  CANCELED
+  COMPLETED
+}
+
+enum ReminderTargetType {
+  CALENDAR_EVENT
+  APPLICATION
+  DSA_REVISION
+  ROADMAP_TASK
+}
+
+enum ReminderChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  SENT
+  FAILED
+  CANCELED
+}
+
+enum IntegrationProvider {
+  GOOGLE_CALENDAR
+  OUTLOOK
+  LINKEDIN
+  GITHUB
+  GMAIL
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+  ERROR
+}
+
+enum ImportSourceType {
+  RESUME_FILE
+  JOB_DESCRIPTION
+  LINKEDIN
+  GITHUB
+  CALENDAR
+}
+
+enum ImportDraftStatus {
+  PENDING
+  REVIEW_CONFIRMED
+  REJECTED
+  FAILED
+}
+
+enum FileAssetKind {
+  RESUME_UPLOAD
+  COVER_LETTER_UPLOAD
+  EXPORTED_PDF
+  ATTACHMENT
+  IMPORT_SOURCE
+}
+
+enum FileAssetStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+}
+
+enum FileScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  FAILED
+  SKIPPED
+}
+
+enum FileProcessingJobType {
+  VIRUS_SCAN
+  DOCUMENT_PARSE
+  PDF_GENERATE
+}
+
+enum NotificationCategory {
+  APPLICATION
+  CALENDAR
+  DSA
+  ROADMAP
+  AI
+  INTERVIEW
+  BILLING
+  SECURITY
+  PRODUCT
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  READ
+  FAILED
+  CANCELED
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  BOUNCED
+  FAILED
+  SUPPRESSED
+}
+
+enum SubscriptionProvider {
+  STRIPE
+  RAZORPAY
+  MANUAL
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  PAUSED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+enum PaymentMethodStatus {
+  ACTIVE
+  EXPIRED
+  REMOVED
+}
+
+enum BillingEventType {
+  CHECKOUT_COMPLETED
+  SUBSCRIPTION_CREATED
+  SUBSCRIPTION_UPDATED
+  SUBSCRIPTION_CANCELED
+  PAYMENT_SUCCEEDED
+  PAYMENT_FAILED
+  INVOICE_PAID
+}
+
+enum AnalyticsGranularity {
+  DAY
+  WEEK
+  MONTH
+  QUARTER
+  YEAR
+}
+
+model User {
+  id                    String       @id @default(uuid()) @db.Uuid
+  name                  String       @default("") @db.VarChar(120)
+  email                 String       @unique @db.VarChar(320)
+  emailVerified         Boolean      @default(false)
+  image                 String?
+  platformRole          PlatformRole @default(USER)
+  status                UserStatus   @default(PENDING_VERIFICATION)
+  locale                String       @default("en") @db.VarChar(10)
+  timezone              String       @default("UTC") @db.VarChar(64)
+  onboardingCompletedAt DateTime?    @db.Timestamptz(6)
+  lastLoginAt           DateTime?    @db.Timestamptz(6)
+  deletedAt             DateTime?    @db.Timestamptz(6)
+  createdAt             DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @db.Timestamptz(6)
+
+  sessions                   Session[]
+  accounts                   Account[]
+  ownedTenants               Tenant[]                    @relation("TenantOwner")
+  memberships                Membership[]
+  invitedMemberships         Membership[]                @relation("MembershipInvitedBy")
+  sentInvitations            Invitation[]                @relation("InvitationInvitedBy")
+  consents                   ConsentRecord[]
+  auditLogs                  AuditLog[]                  @relation("AuditActor")
+  adminActions               AdminAction[]               @relation("AdminActionAdmin")
+  adminActionTargets         AdminAction[]               @relation("AdminActionTarget")
+  supportCases               SupportCase[]               @relation("SupportCaseUser")
+  assignedSupportCases       SupportCase[]               @relation("SupportCaseAssignee")
+  supportCaseMessages        SupportCaseMessage[]        @relation("SupportMessageAuthor")
+  profile                    Profile?
+  targetRoles                TargetRole[]
+  applications               Application[]
+  resumes                    Resume[]
+  resumeExports              ResumeExport[]
+  backgroundJobs             BackgroundJob[]
+  aiJobs                     AIJob[]
+  aiArtifacts                AIArtifact[]
+  aiFeedback                 AIFeedback[]
+  aiUsageRecords             AIUsageRecord[]
+  coverLetters               CoverLetter[]
+  questionSets               QuestionSet[]
+  interviewQuestions         InterviewQuestion[]
+  interviewSessions          InterviewSession[]
+  dsaProblems                DsaProblem[]
+  dsaAttempts                DsaAttempt[]
+  dsaProblemSets             DsaProblemSet[]
+  revisionSchedules          RevisionSchedule[]
+  roadmaps                   Roadmap[]
+  userRoadmaps               UserRoadmap[]
+  userTaskProgress           UserTaskProgress[]
+  userMilestoneProgress      UserMilestoneProgress[]
+  noteFolders                NoteFolder[]
+  notes                      Note[]
+  calendarEvents             CalendarEvent[]
+  reminders                  Reminder[]
+  calendarConnections        CalendarConnection[]
+  dailyApplicationMetrics    DailyApplicationMetric[]
+  dailyActivityMetrics       DailyActivityMetric[]
+  sourceEffectivenessMetrics SourceEffectivenessMetric[]
+  analyticsSnapshots         AnalyticsSnapshot[]
+  subscriptions              Subscription[]
+  usageRecords               UsageRecord[]
+  invoices                   Invoice[]
+  paymentMethods             PaymentMethod[]
+  billingEvents              BillingEvent[]
+  notificationPreferences    NotificationPreference[]
+  notifications              Notification[]
+  notificationBatches        NotificationBatch[]
+  integrationConnections     IntegrationConnection[]
+  externalImportDrafts       ExternalImportDraft[]
+  fileAssets                 FileAsset[]
+  roadmapResources           RoadmapResource[]
+
+  @@index([platformRole])
+  @@index([status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Session {
+  id                   String   @id @default(uuid()) @db.Uuid
+  token                String   @unique @db.VarChar(512)
+  userId               String   @db.Uuid
+  expiresAt            DateTime @db.Timestamptz(6)
+  ipAddress            String?  @db.VarChar(64)
+  userAgent            String?  @db.Text
+  impersonatedByUserId String?  @db.Uuid
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @db.Uuid
+  accountId             String    @db.VarChar(255)
+  providerId            String    @db.VarChar(100)
+  password              String?   @db.Text
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(6)
+  tokenType             String?   @db.VarChar(50)
+  scope                 String?   @db.Text
+  sessionState          String?   @db.Text
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String   @db.VarChar(320)
+  value      String   @db.VarChar(512)
+  expiresAt  DateTime @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+model Tenant {
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String       @db.VarChar(255)
+  slug      String       @unique @db.VarChar(100)
+  type      TenantType   @default(PERSONAL)
+  status    TenantStatus @default(ACTIVE)
+  ownerId   String       @db.Uuid
+  settings  Json?        @db.JsonB
+  createdAt DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(6)
+  deletedAt DateTime?    @db.Timestamptz(6)
+
+  owner User @relation("TenantOwner", fields: [ownerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  memberships                Membership[]
+  invitations                Invitation[]
+  supportCases               SupportCase[]
+  auditLogs                  AuditLog[]                  @relation("AuditTenant")
+  adminActions               AdminAction[]               @relation("AdminActionTenant")
+  webhookEvents              WebhookEvent[]
+  companies                  Company[]
+  tags                       Tag[]
+  applications               Application[]
+  resumes                    Resume[]
+  backgroundJobs             BackgroundJob[]
+  aiJobs                     AIJob[]
+  aiArtifacts                AIArtifact[]
+  aiUsageRecords             AIUsageRecord[]
+  coverLetters               CoverLetter[]
+  questionSets               QuestionSet[]
+  interviewQuestions         InterviewQuestion[]
+  interviewSessions          InterviewSession[]
+  dsaProblems                DsaProblem[]
+  revisionSchedules          RevisionSchedule[]
+  dsaProblemSets             DsaProblemSet[]
+  roadmaps                   Roadmap[]
+  userRoadmaps               UserRoadmap[]
+  noteFolders                NoteFolder[]
+  notes                      Note[]
+  calendarEvents             CalendarEvent[]
+  reminders                  Reminder[]
+  calendarConnections        CalendarConnection[]
+  dailyApplicationMetrics    DailyApplicationMetric[]
+  dailyActivityMetrics       DailyActivityMetric[]
+  sourceEffectivenessMetrics SourceEffectivenessMetric[]
+  analyticsSnapshots         AnalyticsSnapshot[]
+  subscriptions              Subscription[]
+  usageRecords               UsageRecord[]
+  notifications              Notification[]
+  integrationConnections     IntegrationConnection[]
+  externalImportDrafts       ExternalImportDraft[]
+  fileAssets                 FileAsset[]
+  roadmapResources           RoadmapResource[]
+
+  @@index([ownerId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@map("tenants")
+}
+
+model Membership {
+  id              String           @id @default(uuid()) @db.Uuid
+  tenantId        String           @db.Uuid
+  userId          String           @db.Uuid
+  role            MembershipRole   @default(MEMBER)
+  status          MembershipStatus @default(ACTIVE)
+  invitedByUserId String?          @db.Uuid
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  invitedBy User?  @relation("MembershipInvitedBy", fields: [invitedByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@index([role])
+  @@index([status])
+  @@map("memberships")
+}
+
+model Invitation {
+  id              String           @id @default(uuid()) @db.Uuid
+  tenantId        String           @db.Uuid
+  email           String           @db.VarChar(320)
+  role            MembershipRole   @default(MEMBER)
+  status          InvitationStatus @default(PENDING)
+  token           String           @unique @db.VarChar(255)
+  invitedByUserId String?          @db.Uuid
+  expiresAt       DateTime         @db.Timestamptz(6)
+  acceptedAt      DateTime?        @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  invitedBy User?  @relation("InvitationInvitedBy", fields: [invitedByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([tenantId])
+  @@index([email])
+  @@index([status])
+  @@index([expiresAt])
+  @@map("invitations")
+}
+
+model ConsentRecord {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  purpose   ConsentPurpose
+  status    ConsentStatus
+  source    String         @db.VarChar(100)
+  grantedAt DateTime?      @db.Timestamptz(6)
+  revokedAt DateTime?      @db.Timestamptz(6)
+  metadata  Json?          @db.JsonB
+  createdAt DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime       @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, purpose])
+  @@index([status])
+  @@map("consent_records")
+}
+
+model AuditLog {
+  id         String      @id @default(uuid()) @db.Uuid
+  tenantId   String?     @db.Uuid
+  userId     String?     @db.Uuid
+  action     AuditAction
+  targetType String      @db.VarChar(100)
+  targetId   String?     @db.Uuid
+  context    Json?       @db.JsonB
+  ipAddress  String?     @db.VarChar(64)
+  userAgent  String?     @db.Text
+  occurredAt DateTime    @default(now()) @db.Timestamptz(6)
+  createdAt  DateTime    @default(now()) @db.Timestamptz(6)
+
+  tenant Tenant? @relation("AuditTenant", fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user   User?   @relation("AuditActor", fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([action])
+  @@index([targetType, targetId])
+  @@index([occurredAt])
+  @@map("audit_logs")
+}
+
+model AdminAction {
+  id           String          @id @default(uuid()) @db.Uuid
+  adminUserId  String          @db.Uuid
+  targetUserId String?         @db.Uuid
+  tenantId     String?         @db.Uuid
+  action       AdminActionType
+  reason       String          @db.Text
+  metadata     Json?           @db.JsonB
+  createdAt    DateTime        @default(now()) @db.Timestamptz(6)
+
+  admin      User    @relation("AdminActionAdmin", fields: [adminUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  targetUser User?   @relation("AdminActionTarget", fields: [targetUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  tenant     Tenant? @relation("AdminActionTenant", fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([adminUserId])
+  @@index([targetUserId])
+  @@index([tenantId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("admin_actions")
+}
+
+model SupportCase {
+  id              String            @id @default(uuid()) @db.Uuid
+  tenantId        String?           @db.Uuid
+  userId          String            @db.Uuid
+  assignedAdminId String?           @db.Uuid
+  subject         String            @db.VarChar(255)
+  description     String            @db.Text
+  status          SupportCaseStatus @default(OPEN)
+  priority        Int               @default(0)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(6)
+  resolvedAt      DateTime?         @db.Timestamptz(6)
+
+  tenant        Tenant?              @relation(fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user          User                 @relation("SupportCaseUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  assignedAdmin User?                @relation("SupportCaseAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  messages      SupportCaseMessage[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([assignedAdminId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("support_cases")
+}
+
+model SupportCaseMessage {
+  id           String   @id @default(uuid()) @db.Uuid
+  caseId       String   @db.Uuid
+  authorUserId String?  @db.Uuid
+  body         String   @db.Text
+  isInternal   Boolean  @default(false)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  case   SupportCase @relation(fields: [caseId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  author User?       @relation("SupportMessageAuthor", fields: [authorUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([caseId])
+  @@index([authorUserId])
+  @@index([createdAt])
+  @@map("support_case_messages")
+}
+
+model FeatureFlag {
+  id             String            @id @default(uuid()) @db.Uuid
+  key            String            @unique @db.VarChar(100)
+  description    String?           @db.Text
+  status         FeatureFlagStatus @default(DRAFT)
+  defaultEnabled Boolean           @default(false)
+  metadata       Json?             @db.JsonB
+  createdAt      DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(6)
+
+  rules FeatureFlagRule[]
+
+  @@index([status])
+  @@map("feature_flags")
+}
+
+model FeatureFlagRule {
+  id         String           @id @default(uuid()) @db.Uuid
+  flagId     String           @db.Uuid
+  scope      FeatureFlagScope
+  scopeValue String           @db.VarChar(255)
+  enabled    Boolean
+  createdAt  DateTime         @default(now()) @db.Timestamptz(6)
+
+  flag FeatureFlag @relation(fields: [flagId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([flagId, scope, scopeValue])
+  @@index([flagId])
+  @@map("feature_flag_rules")
+}
+
+model WebhookEvent {
+  id          String        @id @default(uuid()) @db.Uuid
+  tenantId    String?       @db.Uuid
+  provider    String        @db.VarChar(100)
+  eventType   String        @db.VarChar(255)
+  externalId  String?       @db.VarChar(255)
+  payload     Json          @db.JsonB
+  status      WebhookStatus @default(RECEIVED)
+  attempts    Int           @default(0)
+  error       String?       @db.Text
+  processedAt DateTime?     @db.Timestamptz(6)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([provider, eventType, externalId])
+  @@index([tenantId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("webhook_events")
+}
+
+model Profile {
+  id           String         @id @default(uuid()) @db.Uuid
+  userId       String         @unique @db.Uuid
+  headline     String?        @db.VarChar(255)
+  summary      String?        @db.Text
+  location     String?        @db.VarChar(255)
+  website      String?        @db.VarChar(2048)
+  linkedinUrl  String?        @db.VarChar(2048)
+  githubUrl    String?        @db.VarChar(2048)
+  privacy      ProfilePrivacy @default(PRIVATE)
+  completeness Int            @default(0)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(6)
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  education      Education[]
+  experiences    Experience[]
+  projects       Project[]
+  profileSkills  ProfileSkill[]
+  certifications Certification[]
+  links          ProfileLink[]
+
+  @@index([privacy])
+  @@map("profiles")
+}
+
+model Education {
+  id           String    @id @default(uuid()) @db.Uuid
+  profileId    String    @db.Uuid
+  institution  String    @db.VarChar(255)
+  degree       String?   @db.VarChar(255)
+  fieldOfStudy String?   @db.VarChar(255)
+  startDate    DateTime? @db.Date
+  endDate      DateTime? @db.Date
+  current      Boolean   @default(false)
+  grade        String?   @db.VarChar(100)
+  description  String?   @db.Text
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([profileId])
+  @@index([sortOrder])
+  @@map("education")
+}
+
+model Experience {
+  id             String         @id @default(uuid()) @db.Uuid
+  profileId      String         @db.Uuid
+  company        String         @db.VarChar(255)
+  title          String         @db.VarChar(255)
+  employmentType EmploymentType @default(FULL_TIME)
+  location       String?        @db.VarChar(255)
+  startDate      DateTime       @db.Date
+  endDate        DateTime?      @db.Date
+  current        Boolean        @default(false)
+  description    String?        @db.Text
+  achievements   Json?          @db.JsonB
+  sortOrder      Int            @default(0)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([profileId])
+  @@index([employmentType])
+  @@index([sortOrder])
+  @@map("experiences")
+}
+
+model Project {
+  id          String    @id @default(uuid()) @db.Uuid
+  profileId   String    @db.Uuid
+  name        String    @db.VarChar(255)
+  description String?   @db.Text
+  role        String?   @db.VarChar(255)
+  techStack   Json?     @db.JsonB
+  url         String?   @db.VarChar(2048)
+  repoUrl     String?   @db.VarChar(2048)
+  startDate   DateTime? @db.Date
+  endDate     DateTime? @db.Date
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([profileId])
+  @@index([sortOrder])
+  @@map("projects")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(120)
+  category    String?  @db.VarChar(120)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  profileSkills    ProfileSkill[]
+  targetRoleSkills TargetRoleSkill[]
+
+  @@index([category])
+  @@map("skills")
+}
+
+model ProfileSkill {
+  profileId         String   @db.Uuid
+  skillId           String   @db.Uuid
+  proficiencyLevel  Int?
+  yearsOfExperience Decimal? @db.Decimal(5, 2)
+  evidence          Json?    @db.JsonB
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([profileId, skillId])
+  @@index([skillId])
+  @@map("profile_skills")
+}
+
+model Certification {
+  id            String    @id @default(uuid()) @db.Uuid
+  profileId     String    @db.Uuid
+  name          String    @db.VarChar(255)
+  issuer        String?   @db.VarChar(255)
+  issuedAt      DateTime? @db.Date
+  expiresAt     DateTime? @db.Date
+  credentialId  String?   @db.VarChar(255)
+  credentialUrl String?   @db.VarChar(2048)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([profileId])
+  @@index([sortOrder])
+  @@map("certifications")
+}
+
+model ProfileLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  profileId String   @db.Uuid
+  label     String   @db.VarChar(100)
+  url       String   @db.VarChar(2048)
+  type      String?  @db.VarChar(100)
+  isPublic  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([profileId])
+  @@map("profile_links")
+}
+
+model TargetRole {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @db.Uuid
+  title              String   @db.VarChar(255)
+  description        String?  @db.Text
+  locationPreference String?  @db.VarChar(255)
+  workMode           String?  @db.VarChar(100)
+  minSalary          Decimal? @db.Decimal(14, 2)
+  maxSalary          Decimal? @db.Decimal(14, 2)
+  currency           String   @default("INR") @db.VarChar(3)
+  isActive           Boolean  @default(true)
+  priority           Int      @default(0)
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skills       TargetRoleSkill[]
+  applications Application[]
+
+  @@index([userId])
+  @@index([isActive])
+  @@index([priority])
+  @@map("target_roles")
+}
+
+model TargetRoleSkill {
+  targetRoleId String   @db.Uuid
+  skillId      String   @db.Uuid
+  importance   Int      @default(0)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  targetRole TargetRole @relation(fields: [targetRoleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill      Skill      @relation(fields: [skillId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([targetRoleId, skillId])
+  @@index([skillId])
+  @@map("target_role_skills")
+}
+
+model Company {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        String   @db.VarChar(255)
+  domain      String?  @db.VarChar(255)
+  industry    String?  @db.VarChar(255)
+  companySize String?  @db.VarChar(100)
+  location    String?  @db.VarChar(255)
+  website     String?  @db.VarChar(2048)
+  linkedinUrl String?  @db.VarChar(2048)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  applications Application[]
+
+  @@unique([tenantId, name])
+  @@index([domain])
+  @@index([industry])
+  @@map("companies")
+}
+
+model Tag {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  name      String   @db.VarChar(100)
+  color     String?  @db.VarChar(20)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  applicationTags ApplicationTag[]
+  noteTags        NoteTag[]
+
+  @@unique([tenantId, name])
+  @@index([name])
+  @@map("tags")
+}
+
+model Application {
+  id              String             @id @default(uuid()) @db.Uuid
+  tenantId        String             @db.Uuid
+  userId          String             @db.Uuid
+  companyId       String             @db.Uuid
+  targetRoleId    String?            @db.Uuid
+  title           String             @db.VarChar(255)
+  source          ApplicationSource  @default(OTHER)
+  sourceUrl       String?            @db.VarChar(2048)
+  location        String?            @db.VarChar(255)
+  workMode        String?            @db.VarChar(100)
+  salaryMin       Decimal?           @db.Decimal(14, 2)
+  salaryMax       Decimal?           @db.Decimal(14, 2)
+  currency        String             @default("INR") @db.VarChar(3)
+  description     String?            @db.Text
+  descriptionJson Json?              @db.JsonB
+  appliedAt       DateTime?          @db.Date
+  stage           ApplicationStage   @default(SAVED)
+  outcome         ApplicationOutcome @default(NONE)
+  priority        Int                @default(0)
+  archived        Boolean            @default(false)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(6)
+  deletedAt       DateTime?          @db.Timestamptz(6)
+
+  tenant            Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  company           Company               @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  targetRole        TargetRole?           @relation(fields: [targetRoleId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  events            ApplicationEvent[]
+  contacts          ApplicationContact[]
+  tags              ApplicationTag[]
+  artifacts         ApplicationArtifact[]
+  coverLetters      CoverLetter[]
+  interviewSessions InterviewSession[]
+  calendarEvents    CalendarEvent[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([companyId])
+  @@index([targetRoleId])
+  @@index([stage])
+  @@index([source])
+  @@index([appliedAt])
+  @@index([archived])
+  @@index([createdAt])
+  @@map("applications")
+}
+
+model ApplicationEvent {
+  id            String               @id @default(uuid()) @db.Uuid
+  applicationId String               @db.Uuid
+  type          ApplicationEventType
+  fromStage     ApplicationStage?
+  toStage       ApplicationStage?
+  note          String?              @db.Text
+  occurredAt    DateTime             @default(now()) @db.Timestamptz(6)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(6)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([applicationId])
+  @@index([type])
+  @@index([occurredAt])
+  @@map("application_events")
+}
+
+model ApplicationContact {
+  id            String      @id @default(uuid()) @db.Uuid
+  applicationId String      @db.Uuid
+  name          String      @db.VarChar(255)
+  role          ContactRole @default(OTHER)
+  email         String?     @db.VarChar(320)
+  phone         String?     @db.VarChar(50)
+  linkedinUrl   String?     @db.VarChar(2048)
+  notes         String?     @db.Text
+  createdAt     DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(6)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([applicationId])
+  @@index([email])
+  @@map("application_contacts")
+}
+
+model ApplicationTag {
+  applicationId String   @db.Uuid
+  tagId         String   @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  tag         Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([applicationId, tagId])
+  @@index([tagId])
+  @@map("application_tags")
+}
+
+model ApplicationArtifact {
+  id              String                  @id @default(uuid()) @db.Uuid
+  applicationId   String                  @db.Uuid
+  artifactType    ApplicationArtifactType
+  resumeVersionId String?                 @db.Uuid
+  coverLetterId   String?                 @db.Uuid
+  aiArtifactId    String?                 @db.Uuid
+  fileAssetId     String?                 @db.Uuid
+  isPrimary       Boolean                 @default(false)
+  attachedAt      DateTime                @default(now()) @db.Timestamptz(6)
+
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  resumeVersion ResumeVersion? @relation(fields: [resumeVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  coverLetter   CoverLetter?   @relation(fields: [coverLetterId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  aiArtifact    AIArtifact?    @relation(fields: [aiArtifactId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  fileAsset     FileAsset?     @relation(fields: [fileAssetId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([applicationId])
+  @@index([artifactType])
+  @@index([resumeVersionId])
+  @@index([coverLetterId])
+  @@index([aiArtifactId])
+  @@index([fileAssetId])
+  @@map("application_artifacts")
+}
+
+model ResumeTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  key        String   @unique @db.VarChar(100)
+  name       String   @db.VarChar(255)
+  category   String?  @db.VarChar(100)
+  previewUrl String?  @db.VarChar(2048)
+  config     Json     @db.JsonB
+  isActive   Boolean  @default(true)
+  isPremium  Boolean  @default(false)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  resumes Resume[]
+
+  @@index([isActive])
+  @@map("resume_templates")
+}
+
+model Resume {
+  id         String    @id @default(uuid()) @db.Uuid
+  tenantId   String    @db.Uuid
+  userId     String    @db.Uuid
+  name       String    @db.VarChar(255)
+  templateId String?   @db.Uuid
+  isDefault  Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(6)
+  deletedAt  DateTime? @db.Timestamptz(6)
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  template ResumeTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  versions ResumeVersion[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([templateId])
+  @@index([isDefault])
+  @@map("resumes")
+}
+
+model ResumeVersion {
+  id                    String              @id @default(uuid()) @db.Uuid
+  resumeId              String              @db.Uuid
+  versionNumber         Int
+  label                 String?             @db.VarChar(255)
+  status                ResumeVersionStatus @default(DRAFT)
+  isLocked              Boolean             @default(false)
+  sourceProfileSnapshot Json?               @db.JsonB
+  createdAt             DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime            @updatedAt @db.Timestamptz(6)
+
+  resume               Resume                @relation(fields: [resumeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sections             ResumeSection[]
+  exports              ResumeExport[]
+  applicationArtifacts ApplicationArtifact[]
+
+  @@unique([resumeId, versionNumber])
+  @@index([resumeId])
+  @@index([status])
+  @@map("resume_versions")
+}
+
+model ResumeSection {
+  id              String            @id @default(uuid()) @db.Uuid
+  resumeVersionId String            @db.Uuid
+  type            ResumeSectionType
+  title           String?           @db.VarChar(255)
+  content         Json              @db.JsonB
+  sortOrder       Int               @default(0)
+  visible         Boolean           @default(true)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(6)
+
+  resumeVersion ResumeVersion @relation(fields: [resumeVersionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([resumeVersionId])
+  @@index([type])
+  @@index([sortOrder])
+  @@map("resume_sections")
+}
+
+model ResumeExport {
+  id              String       @id @default(uuid()) @db.Uuid
+  resumeVersionId String       @db.Uuid
+  userId          String       @db.Uuid
+  format          ExportFormat
+  status          ExportStatus @default(QUEUED)
+  fileAssetId     String?      @db.Uuid
+  requestedAt     DateTime     @default(now()) @db.Timestamptz(6)
+  completedAt     DateTime?    @db.Timestamptz(6)
+  error           String?      @db.Text
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+
+  resumeVersion ResumeVersion @relation(fields: [resumeVersionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fileAsset     FileAsset?    @relation(fields: [fileAssetId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([resumeVersionId])
+  @@index([userId])
+  @@index([status])
+  @@index([requestedAt])
+  @@map("resume_exports")
+}
+
+model AIProvider {
+  id                    String           @id @default(uuid()) @db.Uuid
+  key                   String           @unique @db.VarChar(100)
+  name                  String           @db.VarChar(255)
+  model                 String           @db.VarChar(255)
+  status                AIProviderStatus @default(ACTIVE)
+  config                Json             @db.JsonB
+  costPerInputTokenUsd  Decimal?         @db.Decimal(18, 8)
+  costPerOutputTokenUsd Decimal?         @db.Decimal(18, 8)
+  createdAt             DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime         @updatedAt @db.Timestamptz(6)
+
+  aiJobs         AIJob[]
+  aiArtifacts    AIArtifact[]
+  aiUsageRecords AIUsageRecord[]
+  evaluationRuns AIEvaluationRun[]
+
+  @@index([status])
+  @@map("ai_providers")
+}
+
+model PromptTemplate {
+  id          String               @id @default(uuid()) @db.Uuid
+  key         String               @unique @db.VarChar(100)
+  name        String               @db.VarChar(255)
+  type        AIJobType
+  status      PromptTemplateStatus @default(DRAFT)
+  description String?              @db.Text
+  createdAt   DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime             @updatedAt @db.Timestamptz(6)
+
+  versions PromptVersion[]
+
+  @@index([type])
+  @@index([status])
+  @@map("prompt_templates")
+}
+
+model PromptVersion {
+  id                 String   @id @default(uuid()) @db.Uuid
+  templateId         String   @db.Uuid
+  version            Int
+  systemPrompt       String   @db.Text
+  userPromptTemplate String   @db.Text
+  modelParameters    Json     @db.JsonB
+  isActive           Boolean  @default(false)
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+
+  template       PromptTemplate    @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  aiJobs         AIJob[]
+  aiArtifacts    AIArtifact[]
+  evaluationRuns AIEvaluationRun[]
+
+  @@unique([templateId, version])
+  @@index([templateId])
+  @@index([isActive])
+  @@map("prompt_versions")
+}
+
+model BackgroundJob {
+  id          String              @id @default(uuid()) @db.Uuid
+  tenantId    String?             @db.Uuid
+  userId      String?             @db.Uuid
+  type        BackgroundJobType
+  status      BackgroundJobStatus @default(QUEUED)
+  payload     Json                @db.JsonB
+  attempts    Int                 @default(0)
+  maxAttempts Int                 @default(3)
+  runAt       DateTime?           @db.Timestamptz(6)
+  lockedAt    DateTime?           @db.Timestamptz(6)
+  completedAt DateTime?           @db.Timestamptz(6)
+  failedAt    DateTime?           @db.Timestamptz(6)
+  error       String?             @db.Text
+  createdAt   DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(6)
+
+  tenant             Tenant?             @relation(fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user               User?               @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  aiJob              AIJob?
+  fileProcessingJobs FileProcessingJob[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([runAt])
+  @@index([createdAt])
+  @@map("background_jobs")
+}
+
+model AIJob {
+  id              String      @id @default(uuid()) @db.Uuid
+  backgroundJobId String      @unique @db.Uuid
+  tenantId        String      @db.Uuid
+  userId          String      @db.Uuid
+  type            AIJobType
+  status          AIJobStatus @default(QUEUED)
+  promptVersionId String?     @db.Uuid
+  aiProviderId    String?     @db.Uuid
+  inputJson       Json        @db.JsonB
+  resultJson      Json?       @db.JsonB
+  error           String?     @db.Text
+  startedAt       DateTime?   @db.Timestamptz(6)
+  completedAt     DateTime?   @db.Timestamptz(6)
+  createdAt       DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime    @updatedAt @db.Timestamptz(6)
+
+  backgroundJob BackgroundJob   @relation(fields: [backgroundJobId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promptVersion PromptVersion?  @relation(fields: [promptVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  aiProvider    AIProvider?     @relation(fields: [aiProviderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  artifacts     AIArtifact[]
+  usageRecords  AIUsageRecord[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([promptVersionId])
+  @@index([aiProviderId])
+  @@map("ai_jobs")
+}
+
+model AIArtifact {
+  id              String           @id @default(uuid()) @db.Uuid
+  tenantId        String           @db.Uuid
+  userId          String           @db.Uuid
+  type            AIArtifactType
+  status          AIArtifactStatus @default(DRAFT)
+  title           String?          @db.VarChar(255)
+  content         Json             @db.JsonB
+  contentText     String?          @db.Text
+  aiJobId         String?          @db.Uuid
+  promptVersionId String?          @db.Uuid
+  aiProviderId    String?          @db.Uuid
+  modelName       String?          @db.VarChar(255)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+  deletedAt       DateTime?        @db.Timestamptz(6)
+
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  aiJob                AIJob?                @relation(fields: [aiJobId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  promptVersion        PromptVersion?        @relation(fields: [promptVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  aiProvider           AIProvider?           @relation(fields: [aiProviderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  sources              AIArtifactSource[]
+  feedback             AIFeedback[]
+  applicationArtifacts ApplicationArtifact[]
+  coverLetterVersions  CoverLetterVersion[]
+  interviewFeedback    InterviewFeedback[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([aiJobId])
+  @@index([createdAt])
+  @@map("ai_artifacts")
+}
+
+model AIArtifactSource {
+  id         String               @id @default(uuid()) @db.Uuid
+  artifactId String               @db.Uuid
+  sourceType AIArtifactSourceType
+  sourceId   String               @db.Uuid
+  label      String?              @db.VarChar(255)
+  excerpt    String?              @db.Text
+  createdAt  DateTime             @default(now()) @db.Timestamptz(6)
+
+  artifact AIArtifact @relation(fields: [artifactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([artifactId])
+  @@index([sourceType, sourceId])
+  @@map("ai_artifact_sources")
+}
+
+model AIFeedback {
+  id         String         @id @default(uuid()) @db.Uuid
+  artifactId String         @db.Uuid
+  userId     String?        @db.Uuid
+  type       AIFeedbackType
+  rating     Int?
+  comment    String?        @db.Text
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+
+  artifact AIArtifact @relation(fields: [artifactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User?      @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([artifactId])
+  @@index([userId])
+  @@index([type])
+  @@map("ai_feedback")
+}
+
+model AIUsageRecord {
+  id           String       @id @default(uuid()) @db.Uuid
+  tenantId     String       @db.Uuid
+  userId       String       @db.Uuid
+  jobId        String?      @db.Uuid
+  feature      UsageFeature
+  providerId   String?      @db.Uuid
+  inputTokens  Int?
+  outputTokens Int?
+  costUsd      Decimal?     @db.Decimal(18, 8)
+  occurredAt   DateTime     @default(now()) @db.Timestamptz(6)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(6)
+
+  tenant   Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  job      AIJob?      @relation(fields: [jobId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  provider AIProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([jobId])
+  @@index([feature])
+  @@index([occurredAt])
+  @@map("ai_usage_records")
+}
+
+model AIEvaluationCase {
+  id           String    @id @default(uuid()) @db.Uuid
+  key          String    @unique @db.VarChar(100)
+  type         AIJobType
+  inputJson    Json      @db.JsonB
+  expectedJson Json      @db.JsonB
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  results AIEvaluationResult[]
+
+  @@index([type])
+  @@index([isActive])
+  @@map("ai_evaluation_cases")
+}
+
+model AIEvaluationRun {
+  id              String           @id @default(uuid()) @db.Uuid
+  promptVersionId String           @db.Uuid
+  providerId      String           @db.Uuid
+  status          EvaluationStatus @default(QUEUED)
+  metrics         Json?            @db.JsonB
+  startedAt       DateTime?        @db.Timestamptz(6)
+  completedAt     DateTime?        @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+
+  promptVersion PromptVersion        @relation(fields: [promptVersionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  provider      AIProvider           @relation(fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  results       AIEvaluationResult[]
+
+  @@index([promptVersionId])
+  @@index([providerId])
+  @@index([status])
+  @@map("ai_evaluation_runs")
+}
+
+model AIEvaluationResult {
+  id         String   @id @default(uuid()) @db.Uuid
+  runId      String   @db.Uuid
+  caseId     String   @db.Uuid
+  outputJson Json     @db.JsonB
+  score      Decimal? @db.Decimal(10, 4)
+  passed     Boolean  @default(false)
+  notes      String?  @db.Text
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  run  AIEvaluationRun  @relation(fields: [runId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  case AIEvaluationCase @relation(fields: [caseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([runId, caseId])
+  @@index([caseId])
+  @@map("ai_evaluation_results")
+}
+
+model CoverLetter {
+  id            String            @id @default(uuid()) @db.Uuid
+  tenantId      String            @db.Uuid
+  userId        String            @db.Uuid
+  applicationId String?           @db.Uuid
+  title         String            @db.VarChar(255)
+  status        CoverLetterStatus @default(DRAFT)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(6)
+  deletedAt     DateTime?         @db.Timestamptz(6)
+
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  application          Application?          @relation(fields: [applicationId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  versions             CoverLetterVersion[]
+  applicationArtifacts ApplicationArtifact[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([applicationId])
+  @@index([status])
+  @@map("cover_letters")
+}
+
+model CoverLetterVersion {
+  id            String          @id @default(uuid()) @db.Uuid
+  coverLetterId String          @db.Uuid
+  versionNumber Int
+  subject       String?         @db.VarChar(255)
+  body          String          @db.Text
+  tone          CoverLetterTone @default(STANDARD)
+  aiArtifactId  String?         @db.Uuid
+  isFinal       Boolean         @default(false)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(6)
+
+  coverLetter CoverLetter @relation(fields: [coverLetterId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  aiArtifact  AIArtifact? @relation(fields: [aiArtifactId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([coverLetterId, versionNumber])
+  @@index([coverLetterId])
+  @@index([aiArtifactId])
+  @@map("cover_letter_versions")
+}
+
+model QuestionSet {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String?  @db.Uuid
+  userId    String?  @db.Uuid
+  name      String   @db.VarChar(255)
+  roleName  String?  @db.VarChar(255)
+  category  String?  @db.VarChar(100)
+  isPublic  Boolean  @default(false)
+  isCustom  Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  tenant    Tenant?             @relation(fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user      User?               @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  items     QuestionSetItem[]
+  questions InterviewQuestion[]
+  sessions  InterviewSession[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([roleName])
+  @@index([isPublic])
+  @@map("question_sets")
+}
+
+model InterviewQuestion {
+  id            String              @id @default(uuid()) @db.Uuid
+  tenantId      String?             @db.Uuid
+  questionSetId String?             @db.Uuid
+  userId        String?             @db.Uuid
+  prompt        String              @db.Text
+  category      String?             @db.VarChar(100)
+  difficulty    InterviewDifficulty @default(MEDIUM)
+  tags          Json?               @db.JsonB
+  isActive      Boolean             @default(true)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(6)
+
+  tenant      Tenant?           @relation(fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  questionSet QuestionSet?      @relation(fields: [questionSetId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user        User?             @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  setItems    QuestionSetItem[]
+  answers     InterviewAnswer[]
+
+  @@index([tenantId])
+  @@index([questionSetId])
+  @@index([userId])
+  @@index([category])
+  @@index([difficulty])
+  @@map("interview_questions")
+}
+
+model QuestionSetItem {
+  questionSetId String   @db.Uuid
+  questionId    String   @db.Uuid
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  questionSet QuestionSet       @relation(fields: [questionSetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  question    InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([questionSetId, questionId])
+  @@index([questionId])
+  @@map("question_set_items")
+}
+
+model InterviewSession {
+  id            String                 @id @default(uuid()) @db.Uuid
+  tenantId      String                 @db.Uuid
+  userId        String                 @db.Uuid
+  applicationId String?                @db.Uuid
+  questionSetId String?                @db.Uuid
+  title         String                 @db.VarChar(255)
+  mode          InterviewSessionMode   @default(TEXT)
+  status        InterviewSessionStatus @default(SCHEDULED)
+  scheduledAt   DateTime?              @db.Timestamptz(6)
+  startedAt     DateTime?              @db.Timestamptz(6)
+  completedAt   DateTime?              @db.Timestamptz(6)
+  createdAt     DateTime               @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime               @updatedAt @db.Timestamptz(6)
+
+  tenant      Tenant?             @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  application Application?        @relation(fields: [applicationId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  questionSet QuestionSet?        @relation(fields: [questionSetId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  answers     InterviewAnswer[]
+  feedback    InterviewFeedback[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([applicationId])
+  @@index([questionSetId])
+  @@index([status])
+  @@map("interview_sessions")
+}
+
+model InterviewAnswer {
+  id           String   @id @default(uuid()) @db.Uuid
+  sessionId    String   @db.Uuid
+  questionId   String?  @db.Uuid
+  prompt       String   @db.Text
+  answer       String   @db.Text
+  selfRating   Json?    @db.JsonB
+  timeSpentSec Int      @default(0)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  session  InterviewSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  question InterviewQuestion?  @relation(fields: [questionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  feedback InterviewFeedback[]
+
+  @@index([sessionId])
+  @@index([questionId])
+  @@map("interview_answers")
+}
+
+model InterviewFeedback {
+  id           String                  @id @default(uuid()) @db.Uuid
+  answerId     String?                 @db.Uuid
+  sessionId    String?                 @db.Uuid
+  source       InterviewFeedbackSource @default(SELF)
+  rubric       Json                    @db.JsonB
+  overallScore Decimal?                @db.Decimal(6, 2)
+  strengths    Json?                   @db.JsonB
+  improvements Json?                   @db.JsonB
+  aiArtifactId String?                 @db.Uuid
+  createdAt    DateTime                @default(now()) @db.Timestamptz(6)
+
+  answer     InterviewAnswer?  @relation(fields: [answerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  session    InterviewSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  aiArtifact AIArtifact?       @relation(fields: [aiArtifactId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([answerId])
+  @@index([sessionId])
+  @@index([aiArtifactId])
+  @@index([source])
+  @@map("interview_feedback")
+}
+
+model DsaTopic {
+  id            String   @id @default(uuid()) @db.Uuid
+  key           String   @unique @db.VarChar(100)
+  name          String   @db.VarChar(255)
+  parentTopicId String?  @db.Uuid
+  description   String?  @db.Text
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  parent   DsaTopic?         @relation("DsaTopicTree", fields: [parentTopicId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  children DsaTopic[]        @relation("DsaTopicTree")
+  problems DsaProblemTopic[]
+
+  @@index([parentTopicId])
+  @@index([sortOrder])
+  @@map("dsa_topics")
+}
+
+model DsaProblem {
+  id         String        @id @default(uuid()) @db.Uuid
+  tenantId   String        @db.Uuid
+  userId     String        @db.Uuid
+  title      String        @db.VarChar(255)
+  platform   DsaPlatform   @default(LEETCODE)
+  externalId String?       @db.VarChar(100)
+  url        String?       @db.VarChar(2048)
+  difficulty DsaDifficulty @default(EASY)
+  status     DsaStatus     @default(NOT_STARTED)
+  pattern    String?       @db.VarChar(255)
+  notes      String?       @db.Text
+  createdAt  DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime      @updatedAt @db.Timestamptz(6)
+  deletedAt  DateTime?     @db.Timestamptz(6)
+
+  tenant   Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  attempts DsaAttempt[]
+  topics   DsaProblemTopic[]
+  setItems DsaProblemSetItem[]
+
+  @@unique([userId, platform, externalId])
+  @@index([tenantId])
+  @@index([userId])
+  @@index([platform])
+  @@index([difficulty])
+  @@index([status])
+  @@index([pattern])
+  @@map("dsa_problems")
+}
+
+model DsaAttempt {
+  id           String            @id @default(uuid()) @db.Uuid
+  problemId    String            @db.Uuid
+  userId       String            @db.Uuid
+  occurredAt   DateTime          @default(now()) @db.Timestamptz(6)
+  outcome      DsaAttemptOutcome
+  timeSpentSec Int               @default(0)
+  notes        String?           @db.Text
+  createdAt    DateTime          @default(now()) @db.Timestamptz(6)
+
+  problem DsaProblem @relation(fields: [problemId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([problemId])
+  @@index([userId])
+  @@index([outcome])
+  @@index([occurredAt])
+  @@map("dsa_attempts")
+}
+
+model DsaProblemTopic {
+  problemId String @db.Uuid
+  topicId   String @db.Uuid
+
+  problem DsaProblem @relation(fields: [problemId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  topic   DsaTopic   @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([problemId, topicId])
+  @@index([topicId])
+  @@map("dsa_problem_topics")
+}
+
+model RevisionSchedule {
+  id           String             @id @default(uuid()) @db.Uuid
+  tenantId     String             @db.Uuid
+  userId       String             @db.Uuid
+  targetType   RevisionTargetType
+  targetId     String             @db.Uuid
+  dueAt        DateTime           @db.Date
+  intervalDays Int                @default(1)
+  status       RevisionStatus     @default(SCHEDULED)
+  completedAt  DateTime?          @db.Timestamptz(6)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([targetType, targetId])
+  @@index([dueAt])
+  @@index([status])
+  @@map("revision_schedules")
+}
+
+model DsaProblemSet {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  userId      String   @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  roleName    String?  @db.VarChar(255)
+  companyName String?  @db.VarChar(255)
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  items  DsaProblemSetItem[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([roleName])
+  @@index([companyName])
+  @@map("dsa_problem_sets")
+}
+
+model DsaProblemSetItem {
+  setId     String   @db.Uuid
+  problemId String   @db.Uuid
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  set     DsaProblemSet @relation(fields: [setId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  problem DsaProblem    @relation(fields: [problemId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([setId, problemId])
+  @@index([problemId])
+  @@map("dsa_problem_set_items")
+}
+
+model Roadmap {
+  id          String        @id @default(uuid()) @db.Uuid
+  tenantId    String?       @db.Uuid
+  userId      String?       @db.Uuid
+  roleName    String        @db.VarChar(255)
+  description String?       @db.Text
+  source      RoadmapSource @default(CURATED)
+  isCustom    Boolean       @default(false)
+  isPublic    Boolean       @default(false)
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(6)
+
+  tenant       Tenant?            @relation(fields: [tenantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  milestones   RoadmapMilestone[]
+  userRoadmaps UserRoadmap[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([roleName])
+  @@index([isPublic])
+  @@index([isActive])
+  @@map("roadmaps")
+}
+
+model RoadmapMilestone {
+  id            String   @id @default(uuid()) @db.Uuid
+  roadmapId     String   @db.Uuid
+  title         String   @db.VarChar(255)
+  description   String?  @db.Text
+  sortOrder     Int      @default(0)
+  estimatedDays Int?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  roadmap      Roadmap                 @relation(fields: [roadmapId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  tasks        RoadmapTask[]
+  userProgress UserMilestoneProgress[]
+
+  @@index([roadmapId])
+  @@index([sortOrder])
+  @@map("roadmap_milestones")
+}
+
+model RoadmapTask {
+  id               String          @id @default(uuid()) @db.Uuid
+  milestoneId      String          @db.Uuid
+  title            String          @db.VarChar(255)
+  description      String?         @db.Text
+  type             RoadmapTaskType @default(LEARNING)
+  sortOrder        Int             @default(0)
+  estimatedMinutes Int?
+  isRequired       Boolean         @default(true)
+  createdAt        DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @db.Timestamptz(6)
+
+  milestone       RoadmapMilestone        @relation(fields: [milestoneId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  resources       RoadmapResource[]
+  dependencyLinks RoadmapTaskDependency[] @relation("TaskDependsOn")
+  dependentLinks  RoadmapTaskDependency[] @relation("TaskDependencySource")
+  userProgress    UserTaskProgress[]
+
+  @@index([milestoneId])
+  @@index([type])
+  @@index([sortOrder])
+  @@map("roadmap_tasks")
+}
+
+model RoadmapResource {
+  id          String       @id @default(uuid()) @db.Uuid
+  taskId      String       @db.Uuid
+  tenantId    String?      @db.Uuid
+  userId      String?      @db.Uuid
+  title       String       @db.VarChar(255)
+  url         String       @db.VarChar(2048)
+  type        ResourceType @default(OTHER)
+  description String?      @db.Text
+  rating      Int?
+  sortOrder   Int          @default(0)
+  isPremium   Boolean      @default(false)
+  isBookmark  Boolean      @default(false)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(6)
+
+  task   RoadmapTask @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  tenant Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User?       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([taskId])
+  @@index([type])
+  @@index([tenantId])
+  @@index([userId])
+  @@index([isBookmark])
+  @@map("roadmap_resources")
+}
+
+model RoadmapTaskDependency {
+  taskId          String @db.Uuid
+  dependsOnTaskId String @db.Uuid
+
+  task      RoadmapTask @relation("TaskDependsOn", fields: [taskId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  dependsOn RoadmapTask @relation("TaskDependencySource", fields: [dependsOnTaskId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([taskId, dependsOnTaskId])
+  @@index([dependsOnTaskId])
+  @@map("roadmap_task_dependencies")
+}
+
+model UserRoadmap {
+  id          String            @id @default(uuid()) @db.Uuid
+  tenantId    String            @db.Uuid
+  userId      String            @db.Uuid
+  roadmapId   String            @db.Uuid
+  status      UserRoadmapStatus @default(NOT_STARTED)
+  startedAt   DateTime?         @db.Timestamptz(6)
+  completedAt DateTime?         @db.Timestamptz(6)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(6)
+
+  tenant            Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  roadmap           Roadmap                 @relation(fields: [roadmapId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  taskProgress      UserTaskProgress[]
+  milestoneProgress UserMilestoneProgress[]
+
+  @@unique([userId, roadmapId])
+  @@index([tenantId])
+  @@index([status])
+  @@map("user_roadmaps")
+}
+
+model UserMilestoneProgress {
+  id            String     @id @default(uuid()) @db.Uuid
+  userId        String     @db.Uuid
+  userRoadmapId String     @db.Uuid
+  milestoneId   String     @db.Uuid
+  status        TaskStatus @default(NOT_STARTED)
+  startedAt     DateTime?  @db.Timestamptz(6)
+  completedAt   DateTime?  @db.Timestamptz(6)
+  notes         String?    @db.Text
+  createdAt     DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime   @updatedAt @db.Timestamptz(6)
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userRoadmap UserRoadmap      @relation(fields: [userRoadmapId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  milestone   RoadmapMilestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userRoadmapId, milestoneId])
+  @@index([userId])
+  @@index([milestoneId])
+  @@map("user_milestone_progress")
+}
+
+model UserTaskProgress {
+  id            String     @id @default(uuid()) @db.Uuid
+  userId        String     @db.Uuid
+  userRoadmapId String     @db.Uuid
+  taskId        String     @db.Uuid
+  status        TaskStatus @default(NOT_STARTED)
+  startedAt     DateTime?  @db.Timestamptz(6)
+  completedAt   DateTime?  @db.Timestamptz(6)
+  notes         String?    @db.Text
+  createdAt     DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime   @updatedAt @db.Timestamptz(6)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userRoadmap UserRoadmap @relation(fields: [userRoadmapId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  task        RoadmapTask @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userRoadmapId, taskId])
+  @@index([userId])
+  @@index([taskId])
+  @@index([status])
+  @@map("user_task_progress")
+}
+
+model NoteFolder {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  userId         String   @db.Uuid
+  name           String   @db.VarChar(255)
+  parentFolderId String?  @db.Uuid
+  color          String?  @db.VarChar(20)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  parent   NoteFolder?  @relation("NoteFolderTree", fields: [parentFolderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  children NoteFolder[] @relation("NoteFolderTree")
+  notes    Note[]
+
+  @@unique([userId, parentFolderId, name])
+  @@index([tenantId])
+  @@index([userId])
+  @@index([parentFolderId])
+  @@map("note_folders")
+}
+
+model Note {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  userId      String    @db.Uuid
+  folderId    String?   @db.Uuid
+  title       String    @db.VarChar(255)
+  content     String    @db.Text
+  contentJson Json?     @db.JsonB
+  isPinned    Boolean   @default(false)
+  archived    Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+  deletedAt   DateTime? @db.Timestamptz(6)
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  folder NoteFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  tags   NoteTag[]
+  links  NoteLink[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([folderId])
+  @@index([isPinned])
+  @@index([archived])
+  @@index([updatedAt])
+  @@map("notes")
+}
+
+model NoteTag {
+  noteId    String   @db.Uuid
+  tagId     String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([noteId, tagId])
+  @@index([tagId])
+  @@map("note_tags")
+}
+
+model NoteLink {
+  id         String         @id @default(uuid()) @db.Uuid
+  noteId     String         @db.Uuid
+  targetType NoteTargetType
+  targetId   String         @db.Uuid
+  label      String?        @db.VarChar(255)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([noteId])
+  @@index([targetType, targetId])
+  @@map("note_links")
+}
+
+model CalendarEvent {
+  id            String              @id @default(uuid()) @db.Uuid
+  tenantId      String              @db.Uuid
+  userId        String              @db.Uuid
+  applicationId String?             @db.Uuid
+  title         String              @db.VarChar(255)
+  description   String?             @db.Text
+  startAt       DateTime            @db.Timestamptz(6)
+  endAt         DateTime            @db.Timestamptz(6)
+  allDay        Boolean             @default(false)
+  timezone      String              @db.VarChar(64)
+  source        CalendarEventSource @default(MANUAL)
+  sourceId      String?             @db.Uuid
+  status        CalendarEventStatus @default(CONFIRMED)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(6)
+  deletedAt     DateTime?           @db.Timestamptz(6)
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  reminders   Reminder[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([applicationId])
+  @@index([startAt])
+  @@index([source])
+  @@index([status])
+  @@map("calendar_events")
+}
+
+model Reminder {
+  id         String             @id @default(uuid()) @db.Uuid
+  tenantId   String             @db.Uuid
+  userId     String             @db.Uuid
+  eventId    String?            @db.Uuid
+  targetType ReminderTargetType
+  targetId   String?            @db.Uuid
+  remindAt   DateTime           @db.Timestamptz(6)
+  channel    ReminderChannel    @default(IN_APP)
+  status     ReminderStatus     @default(SCHEDULED)
+  sentAt     DateTime?          @db.Timestamptz(6)
+  createdAt  DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime           @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  event  CalendarEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([eventId])
+  @@index([targetType, targetId])
+  @@index([remindAt])
+  @@index([status])
+  @@map("reminders")
+}
+
+model CalendarConnection {
+  id                    String              @id @default(uuid()) @db.Uuid
+  tenantId              String              @db.Uuid
+  userId                String              @db.Uuid
+  provider              IntegrationProvider
+  accountEmail          String              @db.VarChar(320)
+  accessTokenEncrypted  String              @db.Text
+  refreshTokenEncrypted String?             @db.Text
+  scopes                Json                @db.JsonB
+  expiresAt             DateTime?           @db.Timestamptz(6)
+  status                IntegrationStatus   @default(ACTIVE)
+  createdAt             DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime            @updatedAt @db.Timestamptz(6)
+
+  tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  syncStates CalendarSyncState[]
+
+  @@unique([userId, provider, accountEmail])
+  @@index([tenantId])
+  @@index([status])
+  @@map("calendar_connections")
+}
+
+model CalendarSyncState {
+  id           String    @id @default(uuid()) @db.Uuid
+  connectionId String    @db.Uuid
+  syncToken    String?   @db.Text
+  lastSyncedAt DateTime? @db.Timestamptz(6)
+  status       String    @default("IDLE") @db.VarChar(50)
+  error        String?   @db.Text
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  connection CalendarConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([connectionId])
+  @@index([status])
+  @@map("calendar_sync_states")
+}
+
+model DailyApplicationMetric {
+  id         String             @id @default(uuid()) @db.Uuid
+  tenantId   String             @db.Uuid
+  userId     String             @db.Uuid
+  metricDate DateTime           @db.Date
+  stage      ApplicationStage
+  source     ApplicationSource?
+  count      Int                @default(0)
+  createdAt  DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime           @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, metricDate, stage, source])
+  @@index([tenantId])
+  @@index([metricDate])
+  @@map("daily_application_metrics")
+}
+
+model DailyActivityMetric {
+  id         String        @id @default(uuid()) @db.Uuid
+  tenantId   String        @db.Uuid
+  userId     String        @db.Uuid
+  metricDate DateTime      @db.Date
+  feature    UsageFeature?
+  action     String        @db.VarChar(100)
+  count      Int           @default(0)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, metricDate, feature, action])
+  @@index([tenantId])
+  @@index([metricDate])
+  @@map("daily_activity_metrics")
+}
+
+model SourceEffectivenessMetric {
+  id           String            @id @default(uuid()) @db.Uuid
+  tenantId     String            @db.Uuid
+  userId       String            @db.Uuid
+  source       ApplicationSource
+  periodStart  DateTime          @db.Date
+  periodEnd    DateTime          @db.Date
+  applications Int               @default(0)
+  responses    Int               @default(0)
+  interviews   Int               @default(0)
+  offers       Int               @default(0)
+  responseRate Decimal?          @db.Decimal(7, 4)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, source, periodStart, periodEnd])
+  @@index([tenantId])
+  @@index([periodStart, periodEnd])
+  @@map("source_effectiveness_metrics")
+}
+
+model AnalyticsSnapshot {
+  id          String               @id @default(uuid()) @db.Uuid
+  tenantId    String               @db.Uuid
+  userId      String               @db.Uuid
+  granularity AnalyticsGranularity
+  periodStart DateTime             @db.Timestamptz(6)
+  periodEnd   DateTime             @db.Timestamptz(6)
+  data        Json                 @db.JsonB
+  generatedAt DateTime             @default(now()) @db.Timestamptz(6)
+  createdAt   DateTime             @default(now()) @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, granularity, periodStart, periodEnd])
+  @@index([tenantId])
+  @@index([generatedAt])
+  @@map("analytics_snapshots")
+}
+
+model Plan {
+  id           String   @id @default(uuid()) @db.Uuid
+  key          String   @unique @db.VarChar(100)
+  name         String   @db.VarChar(255)
+  description  String?  @db.Text
+  priceMonthly Decimal? @db.Decimal(14, 2)
+  priceYearly  Decimal? @db.Decimal(14, 2)
+  currency     String   @default("INR") @db.VarChar(3)
+  features     Json     @db.JsonB
+  limits       Json     @db.JsonB
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  subscriptions Subscription[]
+
+  @@index([isActive])
+  @@map("plans")
+}
+
+model Subscription {
+  id                     String                @id @default(uuid()) @db.Uuid
+  tenantId               String                @db.Uuid
+  userId                 String                @db.Uuid
+  planId                 String                @db.Uuid
+  status                 SubscriptionStatus    @default(INCOMPLETE)
+  provider               SubscriptionProvider?
+  providerCustomerId     String?               @db.VarChar(255)
+  providerSubscriptionId String?               @unique @db.VarChar(255)
+  currentPeriodStart     DateTime?             @db.Timestamptz(6)
+  currentPeriodEnd       DateTime?             @db.Timestamptz(6)
+  cancelAtPeriodEnd      Boolean               @default(false)
+  canceledAt             DateTime?             @db.Timestamptz(6)
+  trialEndsAt            DateTime?             @db.Timestamptz(6)
+  createdAt              DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime              @updatedAt @db.Timestamptz(6)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  plan          Plan           @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  usageRecords  UsageRecord[]
+  invoices      Invoice[]
+  billingEvents BillingEvent[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([planId])
+  @@index([status])
+  @@index([providerCustomerId])
+  @@map("subscriptions")
+}
+
+model UsageRecord {
+  id             String       @id @default(uuid()) @db.Uuid
+  tenantId       String       @db.Uuid
+  userId         String       @db.Uuid
+  subscriptionId String?      @db.Uuid
+  feature        UsageFeature
+  quantity       Int          @default(0)
+  periodStart    DateTime     @db.Timestamptz(6)
+  periodEnd      DateTime     @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, feature, periodStart, periodEnd])
+  @@index([tenantId])
+  @@index([subscriptionId])
+  @@map("usage_records")
+}
+
+model Invoice {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @db.Uuid
+  subscriptionId    String?       @db.Uuid
+  providerInvoiceId String?       @unique @db.VarChar(255)
+  amountDue         Decimal       @db.Decimal(14, 2)
+  amountPaid        Decimal       @default(0) @db.Decimal(14, 2)
+  currency          String        @db.VarChar(3)
+  status            InvoiceStatus @default(DRAFT)
+  hostedInvoiceUrl  String?       @db.VarChar(2048)
+  issuedAt          DateTime      @default(now()) @db.Timestamptz(6)
+  dueAt             DateTime?     @db.Timestamptz(6)
+  paidAt            DateTime?     @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(6)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([subscriptionId])
+  @@index([status])
+  @@index([issuedAt])
+  @@map("invoices")
+}
+
+model PaymentMethod {
+  id                      String               @id @default(uuid()) @db.Uuid
+  userId                  String               @db.Uuid
+  provider                SubscriptionProvider
+  providerPaymentMethodId String               @unique @db.VarChar(255)
+  brand                   String?              @db.VarChar(100)
+  last4                   String?              @db.VarChar(4)
+  expiryMonth             Int?
+  expiryYear              Int?
+  isDefault               Boolean              @default(false)
+  status                  PaymentMethodStatus  @default(ACTIVE)
+  createdAt               DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt               DateTime             @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("payment_methods")
+}
+
+model BillingEvent {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @db.Uuid
+  subscriptionId String?          @db.Uuid
+  type           BillingEventType
+  payload        Json             @db.JsonB
+  processed      Boolean          @default(false)
+  occurredAt     DateTime         @default(now()) @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(6)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([subscriptionId])
+  @@index([type])
+  @@index([processed])
+  @@index([occurredAt])
+  @@map("billing_events")
+}
+
+model NotificationPreference {
+  id              String               @id @default(uuid()) @db.Uuid
+  userId          String               @db.Uuid
+  category        NotificationCategory
+  channel         NotificationChannel
+  enabled         Boolean              @default(true)
+  quietHoursStart String?              @db.VarChar(5)
+  quietHoursEnd   String?              @db.VarChar(5)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, category, channel])
+  @@index([enabled])
+  @@map("notification_preferences")
+}
+
+model NotificationTemplate {
+  id        String               @id @default(uuid()) @db.Uuid
+  key       String               @unique @db.VarChar(100)
+  category  NotificationCategory
+  channel   NotificationChannel
+  version   Int                  @default(1)
+  subject   String?              @db.VarChar(255)
+  body      String               @db.Text
+  isActive  Boolean              @default(true)
+  createdAt DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime             @updatedAt @db.Timestamptz(6)
+
+  notifications Notification[]
+
+  @@unique([key, version])
+  @@index([isActive])
+  @@map("notification_templates")
+}
+
+model Notification {
+  id         String               @id @default(uuid()) @db.Uuid
+  tenantId   String               @db.Uuid
+  userId     String               @db.Uuid
+  category   NotificationCategory
+  channel    NotificationChannel
+  templateId String?              @db.Uuid
+  title      String               @db.VarChar(255)
+  body       String               @db.Text
+  data       Json?                @db.JsonB
+  status     NotificationStatus   @default(QUEUED)
+  readAt     DateTime?            @db.Timestamptz(6)
+  sentAt     DateTime?            @db.Timestamptz(6)
+  createdAt  DateTime             @default(now()) @db.Timestamptz(6)
+
+  tenant     Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  template   NotificationTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([category])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model NotificationDelivery {
+  id                String                     @id @default(uuid()) @db.Uuid
+  notificationId    String                     @db.Uuid
+  channel           NotificationChannel
+  provider          String?                    @db.VarChar(100)
+  providerMessageId String?                    @db.VarChar(255)
+  status            NotificationDeliveryStatus @default(QUEUED)
+  attempts          Int                        @default(0)
+  error             String?                    @db.Text
+  deliveredAt       DateTime?                  @db.Timestamptz(6)
+  bouncedAt         DateTime?                  @db.Timestamptz(6)
+  createdAt         DateTime                   @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime                   @updatedAt @db.Timestamptz(6)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([notificationId])
+  @@index([status])
+  @@index([providerMessageId])
+  @@map("notification_deliveries")
+}
+
+model NotificationBatch {
+  id          String               @id @default(uuid()) @db.Uuid
+  userId      String?              @db.Uuid
+  category    NotificationCategory
+  key         String               @db.VarChar(255)
+  count       Int                  @default(0)
+  windowStart DateTime             @db.Timestamptz(6)
+  windowEnd   DateTime             @db.Timestamptz(6)
+  dispatched  Boolean              @default(false)
+  createdAt   DateTime             @default(now()) @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, category, key, windowStart])
+  @@index([dispatched])
+  @@map("notification_batches")
+}
+
+model IntegrationConnection {
+  id                   String              @id @default(uuid()) @db.Uuid
+  tenantId             String              @db.Uuid
+  userId               String              @db.Uuid
+  provider             IntegrationProvider
+  displayName          String              @db.VarChar(255)
+  status               IntegrationStatus   @default(ACTIVE)
+  scopes               Json                @db.JsonB
+  credentialsEncrypted String              @db.Text
+  expiresAt            DateTime?           @db.Timestamptz(6)
+  createdAt            DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime            @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, provider, displayName])
+  @@index([tenantId])
+  @@index([status])
+  @@map("integration_connections")
+}
+
+model ExternalImportDraft {
+  id         String               @id @default(uuid()) @db.Uuid
+  tenantId   String               @db.Uuid
+  userId     String               @db.Uuid
+  provider   IntegrationProvider?
+  sourceType ImportSourceType
+  externalId String?              @db.VarChar(255)
+  title      String?              @db.VarChar(255)
+  payload    Json                 @db.JsonB
+  status     ImportDraftStatus    @default(PENDING)
+  error      String?              @db.Text
+  createdAt  DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime             @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([sourceType])
+  @@index([status])
+  @@map("external_import_drafts")
+}
+
+model FileAsset {
+  id             String          @id @default(uuid()) @db.Uuid
+  tenantId       String          @db.Uuid
+  userId         String          @db.Uuid
+  kind           FileAssetKind
+  bucket         String          @db.VarChar(255)
+  objectKey      String          @unique @db.VarChar(1024)
+  fileName       String          @db.VarChar(255)
+  mimeType       String          @db.VarChar(255)
+  sizeBytes      Int
+  checksumSha256 String          @db.VarChar(64)
+  status         FileAssetStatus @default(PENDING)
+  scanStatus     FileScanStatus  @default(PENDING)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(6)
+  deletedAt      DateTime?       @db.Timestamptz(6)
+
+  tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  scan                 FileScan?
+  processingJobs       FileProcessingJob[]
+  resumeExports        ResumeExport[]
+  applicationArtifacts ApplicationArtifact[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([kind])
+  @@index([status])
+  @@index([scanStatus])
+  @@index([createdAt])
+  @@map("file_assets")
+}
+
+model FileScan {
+  id          String         @id @default(uuid()) @db.Uuid
+  fileAssetId String         @unique @db.Uuid
+  scanner     String         @db.VarChar(100)
+  status      FileScanStatus
+  findings    Json?          @db.JsonB
+  scannedAt   DateTime?      @db.Timestamptz(6)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(6)
+
+  fileAsset FileAsset @relation(fields: [fileAssetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([status])
+  @@map("file_scans")
+}
+
+model FileProcessingJob {
+  id              String                @id @default(uuid()) @db.Uuid
+  fileAssetId     String                @db.Uuid
+  backgroundJobId String?               @db.Uuid
+  type            FileProcessingJobType
+  status          BackgroundJobStatus   @default(QUEUED)
+  resultJson      Json?                 @db.JsonB
+  error           String?               @db.Text
+  createdAt       DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime              @updatedAt @db.Timestamptz(6)
+
+  fileAsset     FileAsset      @relation(fields: [fileAssetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  backgroundJob BackgroundJob? @relation(fields: [backgroundJobId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([fileAssetId])
+  @@index([backgroundJobId])
+  @@index([type])
+  @@index([status])
+  @@map("file_processing_jobs")
+}
