@@ -357,6 +357,7 @@ API contracts are documented in [`docs/api/auth.md`](docs/api/auth.md), [`docs/a
 ## Deployment and security
 
 - Live production deployment (free Vercel + Neon): <https://careeros-rt.vercel.app>. `GET /api/health` and `GET /api/ready` return `200`, and `/api/ready` confirms the PostgreSQL connection.
+- Auto-deploy is connected: avitejaputta257/careeros on GitHub deploys to Vercel on push. Verified with a live push on 2026-12-06 21:22:21 +05:30.
 - Simple free deployment guide: [`docs/deployment-vercel-neon.md`](docs/deployment-vercel-neon.md). It uses Vercel for the app and Neon for PostgreSQL, with a free `vercel.app` address.
 - Full production runbook: [`docs/deployment.md`](docs/deployment.md). It covers required and optional environment variables, migration order, companion SQL, health gates, backup/restore, and rollback.
 - Accepted dependency risk: [`docs/security/dependency-risk-acceptance.md`](docs/security/dependency-risk-acceptance.md). The 27 Nov 2026 decision keeps Next 15 and Prisma 6 for this release and records why the six reported advisories are currently unreachable in CareerOS.
