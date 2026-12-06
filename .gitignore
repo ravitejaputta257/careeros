@@ -6,3 +6,6 @@ node_modules
 *.log
 .DS_Store
 prisma/*.db
+
+.vercel
+.env*
